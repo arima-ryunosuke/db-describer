@@ -51,13 +51,13 @@ class DescribeCommand extends Command
             'edge'               => [],
         ];
 
-        $template = $input->getOption('template');
+        $config = (file_exists($input->getOption('config')) ? require $input->getOption('config') : []) + $default;
+
+        $template = $input->getOption('template') ?? $config['template'] ?? '';
         if (strlen($template) && realpath($template) === false) {
             $template = __DIR__ . "/../../template/$template";
         }
-        $default['template'] = $template ?: __DIR__ . '/../../template/html.php';
-
-        $config = (file_exists($input->getOption('config')) ? require $input->getOption('config') : []) + $default;
+        $config['template'] = $template ?: __DIR__ . '/../../template/html.php';
 
         $describer = new Describer($input->getArgument('dsn') ?? $config[0] ?? $config['dsn'], $config);
 

@@ -33,6 +33,10 @@
 - package update
   - 特に互換性は壊れていないけど backport マージや利便性を考えてマイナーアップとする
 
+## 2.0.8
+
+- [fixbug] template が config で指定できない不具合
+
 ## 2.0.7
 
 - [fixbug] 大文字 view が not found になる

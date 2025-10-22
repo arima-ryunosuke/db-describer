@@ -20,6 +20,10 @@
 
 - コードが汚すぎるのでバージョンを上げてリファクタ
 
+## 2.0.8
+
+- [fixbug] template が config で指定できない不具合
+
 ## 2.0.7
 
 - [fixbug] 大文字 view が not found になる

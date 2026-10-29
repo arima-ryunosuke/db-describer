@@ -5,6 +5,7 @@ namespace ryunosuke\DbDescriber;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\AbstractAsset;
 use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Schema\DefaultExpression;
 use Doctrine\DBAL\Schema\Event;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\Index;
@@ -359,7 +360,18 @@ class Describer
                     'LogicalName'     => $column->getPlatformOptions()['logicalName'],
                     'Summary'         => $column->getPlatformOptions()['summary'],
                     'Type'            => $column->getType(),
-                    'Default'         => $column->getDefault() === null && $column->getNotnull() ? false : $column->getDefault(),
+                    'Default'         => (function () use ($column) {
+                        if ($column->getDefault() === null && $column->getNotnull()) {
+                            return '';
+                        }
+                        if ($column->getDefault() instanceof DefaultExpression) {
+                            return $column->getDefault()->toSQL($this->connection->getDatabasePlatform());
+                        }
+                        if (is_numeric($column->getDefault())) {
+                            return $column->getDefault();
+                        }
+                        return var_export($column->getDefault(), true);
+                    })(),
                     'Length'          => $column->getLength(),
                     'Unsigned'        => $column->getUnsigned(),
                     'Precision'       => $column->getPrecision(),
@@ -384,8 +396,8 @@ class Describer
                     'ReferenceTable'   => $foreignKey->getForeignTableName(),
                     'Columns'          => $foreignKey->getLocalColumns(),
                     'ReferenceColumns' => $foreignKey->getForeignColumns(),
-                    'OnUpdate'         => $foreignKey->hasOption('onUpdate') ? $foreignKey->getOption('onUpdate') : '',
-                    'OnDelete'         => $foreignKey->hasOption('onDelete') ? $foreignKey->getOption('onDelete') : '',
+                    'OnUpdate'         => $foreignKey->getOnUpdateAction()->toSQL(),
+                    'OnDelete'         => $foreignKey->getOnDeleteAction()->toSQL(),
                 ]),
                 'ReferenceKeys' => $arrays($table->getOption('referenceKeys'), fn(ForeignKeyConstraint $foreignKey, $k, $n) => [
                     'No'               => $n + 1,
@@ -393,8 +405,8 @@ class Describer
                     'ReferenceTable'   => $table->getName(),
                     'Columns'          => $foreignKey->getForeignColumns(),
                     'ReferenceColumns' => $foreignKey->getLocalColumns(),
-                    'OnUpdate'         => $foreignKey->hasOption('onUpdate') ? $foreignKey->getOption('onUpdate') : '',
-                    'OnDelete'         => $foreignKey->hasOption('onDelete') ? $foreignKey->getOption('onDelete') : '',
+                    'OnUpdate'         => $foreignKey->getOnUpdateAction()->toSQL(),
+                    'OnDelete'         => $foreignKey->getOnDeleteAction()->toSQL(),
                 ]),
                 'Triggers'      => $arrays($table->getOption('triggers'), fn(Trigger $trigger, $k, $n) => [
                     'No'        => $n + 1,
@@ -416,7 +428,18 @@ class Describer
                     'LogicalName'     => $column->getPlatformOptions()['logicalName'],
                     'Summary'         => $column->getPlatformOptions()['summary'],
                     'Type'            => $column->getType(),
-                    'Default'         => $column->getDefault() === null && $column->getNotnull() ? false : $column->getDefault(),
+                    'Default'         => (function () use ($column) {
+                        if ($column->getDefault() === null && $column->getNotnull()) {
+                            return '';
+                        }
+                        if ($column->getDefault() instanceof DefaultExpression) {
+                            return $column->getDefault()->toSQL($this->connection->getDatabasePlatform());
+                        }
+                        if (is_numeric($column->getDefault())) {
+                            return $column->getDefault();
+                        }
+                        return var_export($column->getDefault(), true);
+                    })(),
                     'Length'          => $column->getLength(),
                     'Unsigned'        => $column->getUnsigned(),
                     'Precision'       => $column->getPrecision(),

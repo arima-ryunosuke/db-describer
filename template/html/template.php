@@ -299,7 +299,7 @@ $sql = function ($query) {
                                                 <td><?= $h($Column['LogicalName']) ?></td>
                                                 <td><?= $h($Column['Unsigned'] ? "unsigned" : "") ?> <?= $h($t($Column['Type'])) ?><?= $h($Column['TypeDeclaration']) ?></td>
                                                 <td><?= $h(implode(',', $Column['Constraint'])) ?></td>
-                                                <td><?= $h($Column['Default'] === false ? "" : var_export($Column['Default'], true)) ?></td>
+                                                <td><?= $h($Column['Default']) ?></td>
                                                 <td><?= $h(implode(', ', array_filter([$Column['Precision'], $Column['Scale']]))) ?></td>
                                                 <td><?= $h($Column['Length']) ?></td>
                                                 <td><?= $h($Column['Collation']) ?></td>
@@ -485,7 +485,7 @@ $sql = function ($query) {
                                                 <td><?= $h($Column['LogicalName']) ?></td>
                                                 <td><?= $h($Column['Unsigned'] ? "unsigned" : "") ?> <?= $h($t($Column['Type'])) ?><?= $h($Column['TypeDeclaration']) ?></td>
                                                 <td><?= $h(implode(',', $Column['Constraint'])) ?></td>
-                                                <td><?= $h($Column['Default'] === false ? "" : var_export($Column['Default'], true)) ?></td>
+                                                <td><?= $h($Column['Default']) ?></td>
                                                 <td><?= $h(implode(', ', array_filter([$Column['Precision'], $Column['Scale']]))) ?></td>
                                                 <td><?= $h($Column['Length']) ?></td>
                                                 <td><?= $h($Column['Collation']) ?></td>

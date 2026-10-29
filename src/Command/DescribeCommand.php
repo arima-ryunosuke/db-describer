@@ -26,7 +26,7 @@ class DescribeCommand extends Command
         ]);
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $output->writeln(var_export($input->getOptions(), true), OutputInterface::VERBOSITY_DEBUG);
 

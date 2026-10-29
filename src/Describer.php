@@ -2,9 +2,6 @@
 
 namespace ryunosuke\DbDescriber;
 
-use Alom\Graphviz\AttributeSet;
-use Alom\Graphviz\Digraph;
-use Alom\Graphviz\Graph;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\AbstractAsset;
 use Doctrine\DBAL\Schema\Column;
@@ -15,6 +12,11 @@ use Doctrine\DBAL\Schema\Routine;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Schema\Trigger;
 use Doctrine\DBAL\Tools\DsnParser;
+use Graphviz\AttributeSet;
+use Graphviz\Digraph;
+use Graphviz\Output\DotEscaper;
+use Graphviz\Output\DotRenderer;
+use Graphviz\RawText;
 
 class Describer
 {
@@ -476,6 +478,9 @@ class Describer
             'skipNoRelation' => false,
         ];
 
+        $renderer = new DotRenderer();
+        $escaper = new DotEscaper();
+
         $getRandomColor = function ($source) {
             $hex = md5($source);
             $rgb = [
@@ -568,8 +573,8 @@ class Describer
             $ranks = $table->getOption('ranks');
 
             // サブグラフ
-            // Alom\Graphviz\Graph に id が escape されない不具合があったので呼び元で呼んでおく
-            $cluster_id = (fn($id) => $this->escape($id))->bindTo($graph, Graph::class)("cluster_{$tableName}");
+            // Graphviz\Graph に id が escape されない不具合があったので呼び元で呼んでおく
+            $cluster_id = $escaper->escape("cluster_{$tableName}");
             $subgraphs[$tableName] = $tableGraph = $graph->subgraph($cluster_id);
             $tableGraph->attr('graph', [
                 'id'        => "relationship:table-$tableName",
@@ -593,11 +598,10 @@ class Describer
                 $tableGraph->node("column_{$tableName}_{$columnName}", [
                     'id'        => "relationship:column-{$tableName}.{$columnName}",
                     'class'     => "table-{$tableName} column-{$tableName}-{$columnName}",
-                    'label'     => "\"{$columnName}: {$columnComment}\\l\"",
+                    'label'     => new RawText("\"{$columnName}: {$columnComment}\\l\""),
                     'width'     => $graph_attrs['fontsize'] / 2 * (max($widths[min($ranks ?: [0])]) + 4) / 72,
                     'fixedsize' => true,
                     'height'    => 0.36,
-                    '_escaped'  => false,
                 ]);
             }
 
@@ -630,17 +634,17 @@ class Describer
         $dot = "digraph {$graph->getId()} {\n";
         foreach ($graph->getInstructions() as $instruction) {
             if ($instruction instanceof AttributeSet) {
-                $dot .= $instruction->render(1, '  ');
+                $dot .= $renderer->renderInstruction($instruction, 1);
             }
         }
         foreach ($subgraphs as $id => $subgraph) {
             $dot .= "# subgraph-begin: $id \n";
-            $dot .= $subgraph->render(1, '  ');
+            $dot .= $renderer->renderInstruction($subgraph, 1);
             $dot .= "# subgraph-end: $id \n";
         }
         foreach ($edges as $id => $edge) {
             $dot .= "# edge-begin: $id \n";
-            $dot .= $edge->render(1, '  ');
+            $dot .= $renderer->renderInstruction($edge, 1);
             $dot .= "# edge-end: $id \n";
         }
         $dot .= "}\n";

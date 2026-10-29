@@ -1,7 +1,7 @@
 {
   "config": {
     "platform": {
-      "php": "8.1"
+      "php": "8.2"
     }
   },
   "name": "ryunosuke/db-describer",
@@ -23,11 +23,11 @@
     "bin/describe"
   ],
   "require": {
-    "php": ">=8.1",
-    "symfony/console": "5.*",
-    "doctrine/dbal": "4.2.*",
+    "php": ">=8.2",
+    "symfony/console": "7.*",
+    "doctrine/dbal": "4.5.*",
     "doctrine/sql-formatter": "1.*",
-    "alom/graphviz": "1.1.*",
+    "alom/graphviz": "2.*",
     "ryunosuke/php-excelate": "^1.1"
   },
   "require-dev": {

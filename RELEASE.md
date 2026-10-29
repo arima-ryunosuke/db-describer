@@ -20,6 +20,12 @@
 
 - コードが汚すぎるのでバージョンを上げてリファクタ
 
+## 2.2.0
+
+- [composer] build
+- update で表示がおかしくなった箇所を修正
+- [composer] update
+
 ## 2.1.3
 
 - Merge tag 'v2.0.8'

@@ -43,6 +43,10 @@
 - package update
   - 特に互換性は壊れていないけど backport マージや利便性を考えてマイナーアップとする
 
+## 2.0.9
+
+- [composer] update
+
 ## 2.0.8
 
 - [fixbug] template が config で指定できない不具合

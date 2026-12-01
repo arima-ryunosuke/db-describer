@@ -20,6 +20,10 @@
 
 - コードが汚すぎるのでバージョンを上げてリファクタ
 
+## 2.0.9
+
+- [composer] update
+
 ## 2.0.8
 
 - [fixbug] template が config で指定できない不具合
